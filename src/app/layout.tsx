@@ -4,6 +4,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ChatbotWidget } from "@/components/ChatbotWidget";
 
+import { ActiveOrderWatcher } from "@/components/ActiveOrderWatcher";
+
 const fontSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
@@ -26,6 +28,7 @@ export default function RootLayout({
       className={`${fontSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        <ActiveOrderWatcher />
         {children}
         <ChatbotWidget />
         <Toaster />

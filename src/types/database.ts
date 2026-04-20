@@ -24,6 +24,7 @@ export interface Order {
   is_edited?: boolean;
   payment_proof?: string;
   cancellation_reason?: string;
+  estimated_time_minutes?: number;
 }
 
 export interface OrderItem {

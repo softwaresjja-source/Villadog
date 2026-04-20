@@ -18,6 +18,7 @@ export interface CreateOrderPayload {
   items: OrderItemPayload[];
   is_edited?: boolean;
   payment_proof?: string;
+  estimated_time_minutes?: number;
 }
 
 export interface OrderWithItems extends Order {

@@ -15,11 +15,12 @@ export function Navbar() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
-          <div className="relative w-12 h-12 overflow-hidden rounded-full border-2 border-secondary/20 shadow-sm">
+          <div className="relative w-10 h-10 mr-3 rounded-full overflow-hidden border-2 border-primary/20">
             <Image 
               src="/logo2.png" 
-              alt="Villa Dog Logo" 
+              alt="Logo" 
               fill
+              sizes="40px"
               className="object-cover"
             />
           </div>

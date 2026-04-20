@@ -44,6 +44,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<OrderWit
         items: payload.items,
         is_edited: payload.is_edited,
         payment_proof: payload.payment_proof,
+        estimated_time_minutes: payload.estimated_time_minutes,
       })
       .select()
       .single();
@@ -70,6 +71,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<OrderWit
     items: payload.items,
     is_edited: payload.is_edited,
     payment_proof: payload.payment_proof,
+    estimated_time_minutes: payload.estimated_time_minutes,
   };
 
   store.push(newOrder);

@@ -12,6 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Minus, Plus, Trash2, ArrowLeft, Truck, CreditCard, Banknote, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import { calculateDeliveryTime } from '@/lib/routing';
+
+const MySwal = withReactContent(Swal);
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -66,6 +71,12 @@ export default function CheckoutPage() {
     
     setIsSubmitting(true);
     try {
+      const routing = await calculateDeliveryTime(formData.address);
+      if (!routing.validAddress) {
+        setIsSubmitting(false);
+        toast.error("La dirección ingresada no parece ser válida o no se pudo geolocalizar en Montería. Por favor sé más específico (ej. Cl 35 #15-51).", { duration: 6000 });
+        return;
+      }
       const orderData = {
         customer_name: formData.name,
         phone: formData.phone,
@@ -85,12 +96,20 @@ export default function CheckoutPage() {
 
       const newOrder = await submitOrder(orderData);
       
-      toast.success("¡Pedido confirmado con éxito!");
-      clearCart();
-      setTimeout(() => {
-        router.push("/admin");
-      }, 1000);
+      localStorage.setItem('villaDog_lastOrderId', newOrder.id);
+      localStorage.setItem('villaDog_lastOrderTime', Date.now().toString());
+      localStorage.setItem('villaDog_lastOrderEstimated', String(routing.estimatedTotalTimeMinutes));
+
+      await MySwal.fire({
+        title: '¡Pedido Confirmado!',
+        html: `<p>Hemos validado tu dirección de destino.</p><b>Tu pedido llegará en aproximadamente <span style="color:#16a34a;font-size:1.2em;">${routing.estimatedTotalTimeMinutes} minutos</span></b>.`,
+        icon: 'success',
+        confirmButtonText: 'Volver a la Tienda',
+        confirmButtonColor: '#16a34a'
+      });
       
+      clearCart();
+      router.push("/");
     } catch {
       toast.error("Ha ocurrido un error procesando el pedido.");
       setIsSubmitting(false);
@@ -133,7 +152,7 @@ export default function CheckoutPage() {
       clearCart();
       window.open(data.whatsapp_url, "_blank", "noopener,noreferrer");
       setTimeout(() => {
-        router.push("/admin");
+        router.push("/");
       }, 1000);
     } catch {
       toast.error("No se pudo enviar el pedido por WhatsApp");
@@ -239,7 +258,6 @@ export default function CheckoutPage() {
                           <SelectItem value="efectivo"><div className="flex items-center"><Banknote className="mr-2 h-4 w-4" /> Efectivo</div></SelectItem>
                           <SelectItem value="nequi"><div className="flex items-center"><CreditCard className="mr-2 h-4 w-4 text-purple-600" /> Nequi</div></SelectItem>
                           <SelectItem value="bancolombia"><div className="flex items-center"><CreditCard className="mr-2 h-4 w-4 text-yellow-600" /> Transferencia Bancolombia</div></SelectItem>
-                          <SelectItem value="tarjeta"><div className="flex items-center"><CreditCard className="mr-2 h-4 w-4" /> Datáfono a Contra Entrega</div></SelectItem>
                         </SelectContent>
                       </Select>
 

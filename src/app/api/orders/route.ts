@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
       source: body.source ?? "checkout",
       items: body.items,
       is_edited: body.is_edited,
+      payment_proof: body.payment_proof,
+      estimated_time_minutes: body.estimated_time_minutes,
     };
 
     const order = await createOrder(payload);
